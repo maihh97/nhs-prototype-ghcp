@@ -1,0 +1,141 @@
+{% extends 'layout.html' %}
+
+{% set pageName = "Patient check-in — language and communication needs" %}
+
+{% block beforeContent %}
+  {{ backLink({ href: "/ae-triage/start", text: "Back" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="nhsuk-grid-row">
+    <div class="nhsuk-grid-column-two-thirds">
+
+      <span class="nhsuk-caption-l">Step 1 of 7</span>
+      <h1 class="nhsuk-heading-xl">Patient check-in</h1>
+
+      <p class="nhsuk-body">
+        Identify the patient's language and communication needs. You can enter details manually or pull from the patient's record.
+      </p>
+
+      <form action="/ae-triage/check-in" method="post">
+
+        <div class="nhsuk-form-group">
+          <label class="nhsuk-label nhsuk-label--m" for="patient-name">
+            Patient name (if known)
+          </label>
+          <input class="nhsuk-input nhsuk-input--width-20" id="patient-name" name="patient-name" type="text" value="{{ data['patient-name'] }}">
+        </div>
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Preferred language
+            </legend>
+            <div class="nhsuk-hint">Select the patient's primary language. If unknown, select "Not known" and auto-detection will be used.</div>
+            <select class="nhsuk-select" id="preferred-language" name="preferred-language">
+              <option value="" {% if not data['preferred-language'] %}selected{% endif %}>Select language</option>
+              <option value="arabic" {% if data['preferred-language'] == 'arabic' %}selected{% endif %}>Arabic</option>
+              <option value="bengali" {% if data['preferred-language'] == 'bengali' %}selected{% endif %}>Bengali</option>
+              <option value="cantonese" {% if data['preferred-language'] == 'cantonese' %}selected{% endif %}>Cantonese</option>
+              <option value="farsi" {% if data['preferred-language'] == 'farsi' %}selected{% endif %}>Farsi / Persian</option>
+              <option value="french" {% if data['preferred-language'] == 'french' %}selected{% endif %}>French</option>
+              <option value="gujarati" {% if data['preferred-language'] == 'gujarati' %}selected{% endif %}>Gujarati</option>
+              <option value="hindi" {% if data['preferred-language'] == 'hindi' %}selected{% endif %}>Hindi</option>
+              <option value="mandarin" {% if data['preferred-language'] == 'mandarin' %}selected{% endif %}>Mandarin</option>
+              <option value="polish" {% if data['preferred-language'] == 'polish' %}selected{% endif %}>Polish</option>
+              <option value="portuguese" {% if data['preferred-language'] == 'portuguese' %}selected{% endif %}>Portuguese</option>
+              <option value="punjabi" {% if data['preferred-language'] == 'punjabi' %}selected{% endif %}>Punjabi</option>
+              <option value="romanian" {% if data['preferred-language'] == 'romanian' %}selected{% endif %}>Romanian</option>
+              <option value="somali" {% if data['preferred-language'] == 'somali' %}selected{% endif %}>Somali</option>
+              <option value="spanish" {% if data['preferred-language'] == 'spanish' %}selected{% endif %}>Spanish</option>
+              <option value="turkish" {% if data['preferred-language'] == 'turkish' %}selected{% endif %}>Turkish</option>
+              <option value="urdu" {% if data['preferred-language'] == 'urdu' %}selected{% endif %}>Urdu</option>
+              <option value="bsl" {% if data['preferred-language'] == 'bsl' %}selected{% endif %}>British Sign Language (BSL)</option>
+              <option value="unknown" {% if data['preferred-language'] == 'unknown' %}selected{% endif %}>Not known — use auto-detection</option>
+            </select>
+          </fieldset>
+        </div>
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset" aria-describedby="translation-option-hint">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Translation and communication option
+            </legend>
+            <div class="nhsuk-hint" id="translation-option-hint">
+              Select how the patient would like to communicate. If the patient has a stored preference, it will be pre-selected.
+            </div>
+            <div class="nhsuk-radios">
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="communication-mode-1" name="communication-mode" type="radio" value="auto-translate" {% if data['communication-mode'] == 'auto-translate' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="communication-mode-1">
+                  Auto-translate (speech or text)
+                  <span class="nhsuk-hint">Real-time translation with confidence scoring. Recommended for initial triage.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="communication-mode-2" name="communication-mode" type="radio" value="human-interpreter" {% if data['communication-mode'] == 'human-interpreter' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="communication-mode-2">
+                  Request human interpreter
+                  <span class="nhsuk-hint">Book a qualified interpreter. May have a short wait time.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="communication-mode-3" name="communication-mode" type="radio" value="bsl-video" {% if data['communication-mode'] == 'bsl-video' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="communication-mode-3">
+                  BSL video interpreter
+                  <span class="nhsuk-hint">British Sign Language video link. Available immediately for registered users.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="communication-mode-4" name="communication-mode" type="radio" value="family-proxy" {% if data['communication-mode'] == 'family-proxy' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="communication-mode-4">
+                  Family or carer as proxy
+                  <span class="nhsuk-hint">A family member or carer assists with communication. Note: not recommended for safeguarding or consent discussions.</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset" aria-describedby="consent-hint">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Consent to record translation session
+            </legend>
+            <div class="nhsuk-hint" id="consent-hint">
+              Recording supports audit and quality assurance. The session can still proceed without recording.
+            </div>
+            <div class="nhsuk-radios">
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="consent-recording-1" name="consent-recording" type="radio" value="yes" {% if data['consent-recording'] == 'yes' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="consent-recording-1">
+                  Yes — patient consents to recording
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="consent-recording-2" name="consent-recording" type="radio" value="no" {% if data['consent-recording'] == 'no' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="consent-recording-2">
+                  No — patient declines recording
+                  <span class="nhsuk-hint">Live translation only. Manual note capture will be prompted.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="consent-recording-3" name="consent-recording" type="radio" value="unable" {% if data['consent-recording'] == 'unable' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="consent-recording-3">
+                  Unable to obtain consent
+                  <span class="nhsuk-hint">Patient is unable to communicate consent (e.g. unconscious). Session marked for review.</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <button class="nhsuk-button" type="submit">
+          Continue
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+{% endblock %}

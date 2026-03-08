@@ -1,0 +1,112 @@
+{% extends 'layout.html' %}
+
+{% set pageName = "Confirm triage and document outcome" %}
+
+{% block beforeContent %}
+  {{ backLink({ href: "/ae-triage/triage-review", text: "Back to triage review" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="nhsuk-grid-row">
+    <div class="nhsuk-grid-column-two-thirds">
+
+      <span class="nhsuk-caption-l">Step 6 of 7</span>
+      <h1 class="nhsuk-heading-xl">Confirm triage and document outcome</h1>
+
+      <p class="nhsuk-body">
+        Review the triage summary below. Confirm the triage category and save to the patient's electronic patient record (EPR).
+        The translated transcript and interpreter usage will also be recorded for audit.
+      </p>
+
+      <h2 class="nhsuk-heading-m">Triage summary</h2>
+
+      {{ summaryList({
+        rows: [
+          {
+            key: { text: "Patient name" },
+            value: { text: data['patient-name'] if data['patient-name'] else 'Not recorded' },
+            actions: { items: [{ href: "/ae-triage/check-in", text: "Change", visuallyHiddenText: "patient name" }] }
+          },
+          {
+            key: { text: "Language" },
+            value: { text: (data['preferred-language'] | capitalize) if data['preferred-language'] else 'Auto-detected' },
+            actions: { items: [{ href: "/ae-triage/check-in", text: "Change", visuallyHiddenText: "language" }] }
+          },
+          {
+            key: { text: "Communication mode" },
+            value: { text: (data['communication-mode'] | replace("-", " ") | capitalize) if data['communication-mode'] else 'Not set' },
+            actions: { items: [{ href: "/ae-triage/check-in", text: "Change", visuallyHiddenText: "communication mode" }] }
+          },
+          {
+            key: { text: "Input mode" },
+            value: { text: (data['input-mode'] | capitalize) if data['input-mode'] else 'Speech' },
+            actions: { items: [{ href: "/ae-triage/start-session", text: "Change", visuallyHiddenText: "input mode" }] }
+          },
+          {
+            key: { text: "Translation confidence" },
+            value: { text: (data['translation-confidence'] | capitalize) if data['translation-confidence'] else 'Not recorded' },
+            actions: { items: [{ href: "/ae-triage/symptoms", text: "Change", visuallyHiddenText: "translation confidence" }] }
+          },
+          {
+            key: { text: "Red-flag / safeguarding" },
+            value: { text: (data['safeguarding-flag'] | capitalize) if data['safeguarding-flag'] else 'No' },
+            actions: { items: [{ href: "/ae-triage/symptoms", text: "Change", visuallyHiddenText: "safeguarding flag" }] }
+          },
+          {
+            key: { text: "Human interpreter used" },
+            value: { text: (data['escalation-type'] | replace("-", " ") | capitalize) if data['escalation-type'] else 'No' },
+            actions: { items: [{ href: "/ae-triage/escalation", text: "Change", visuallyHiddenText: "interpreter" }] }
+          },
+          {
+            key: { text: "Triage category" },
+            value: { text: (data['triage-category'] | capitalize) if data['triage-category'] else 'Not confirmed' },
+            actions: { items: [{ href: "/ae-triage/triage-review", text: "Change", visuallyHiddenText: "triage category" }] }
+          },
+          {
+            key: { text: "Triage summary" },
+            value: { text: data['triage-notes'] if data['triage-notes'] else 'Not recorded' },
+            actions: { items: [{ href: "/ae-triage/triage-review", text: "Change", visuallyHiddenText: "triage summary" }] }
+          }
+        ]
+      }) }}
+
+      {% if data['consent-recording'] == 'no' %}
+        {{ warningCallout({
+          heading: "Recording declined — manual notes required",
+          HTML: "<p>The patient declined to have the session recorded. Ensure manual notes are complete before saving to EPR.</p>"
+        }) }}
+      {% endif %}
+
+      <form action="/ae-triage/confirm-triage" method="post">
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Do you confirm this triage decision?
+            </legend>
+            <div class="nhsuk-radios">
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="triage-confirmed-1" name="triage-confirmed" type="radio" value="yes" {% if data['triage-confirmed'] == 'yes' or not data['triage-confirmed'] %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="triage-confirmed-1">
+                  Yes — confirm triage and save to EPR
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="triage-confirmed-2" name="triage-confirmed" type="radio" value="no" {% if data['triage-confirmed'] == 'no' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="triage-confirmed-2">
+                  No — go back to review and amend
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <button class="nhsuk-button" type="submit">
+          Save to EPR and continue
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+{% endblock %}

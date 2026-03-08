@@ -1,0 +1,160 @@
+{% extends 'layout.html' %}
+
+{% set pageName = "Patient symptom capture" %}
+
+{% block beforeContent %}
+  {{ backLink({ href: "/ae-triage/start-session", text: "Back" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="nhsuk-grid-row">
+    <div class="nhsuk-grid-column-two-thirds">
+
+      <span class="nhsuk-caption-l">Step 3 of 7</span>
+      <h1 class="nhsuk-heading-xl">Patient symptom capture</h1>
+
+      <p class="nhsuk-body">
+        Ask the patient to describe their symptoms. The system will translate in real time and display the result below.
+        {% if data['preferred-language'] and data['preferred-language'] != 'unknown' %}
+          Translating from <strong>{{ data['preferred-language'] | capitalize }}</strong> to English.
+        {% else %}
+          Language will be detected automatically from the patient's input.
+        {% endif %}
+      </p>
+
+      {% if data['input-mode'] == 'speech' or not data['input-mode'] %}
+        <div class="nhsuk-inset-text">
+          <span class="nhsuk-u-visually-hidden">Information: </span>
+          <p><strong>Speech mode active.</strong> Audio is being captured and translated in real time. Original audio is saved with a timestamp for the audit log.</p>
+        </div>
+      {% elif data['input-mode'] == 'bsl' %}
+        <div class="nhsuk-inset-text">
+          <span class="nhsuk-u-visually-hidden">Information: </span>
+          <p><strong>BSL video mode active.</strong> Video interpretation is in progress. Text output from the interpreter will appear below.</p>
+        </div>
+      {% endif %}
+
+      <form action="/ae-triage/symptoms" method="post">
+
+        <div class="nhsuk-form-group">
+          <label class="nhsuk-label nhsuk-label--m" for="patient-symptoms">
+            Patient symptoms
+          </label>
+          <div class="nhsuk-hint">
+            {% if data['input-mode'] == 'speech' or not data['input-mode'] %}
+              Transcribed and translated speech will appear here. You can also type or edit the translation directly.
+            {% else %}
+              Type or paste the patient's description of their symptoms.
+            {% endif %}
+          </div>
+          <textarea class="nhsuk-textarea" id="patient-symptoms" name="patient-symptoms" rows="6" aria-describedby="patient-symptoms-hint">{{ data['patient-symptoms'] }}</textarea>
+        </div>
+
+        <details class="nhsuk-details">
+          <summary class="nhsuk-details__summary">
+            <span class="nhsuk-details__summary-text">Translation confidence — what does this mean?</span>
+          </summary>
+          <div class="nhsuk-details__text">
+            <p>Each translated segment is assigned a confidence score:</p>
+            <ul class="nhsuk-list nhsuk-list--bullet">
+              <li><strong>High (≥85%)</strong> — translation is reliable. Proceed with auto-translation.</li>
+              <li><strong>Medium (60–84%)</strong> — translation is likely accurate but review flagged phrases.</li>
+              <li><strong>Low (&lt;60%)</strong> — translation may be unreliable. A human interpreter is recommended.</li>
+            </ul>
+          </div>
+        </details>
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset" aria-describedby="translation-confidence-hint">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Overall translation confidence
+            </legend>
+            <div class="nhsuk-hint" id="translation-confidence-hint">
+              Select the system's overall confidence for this symptom capture. In production this would be calculated automatically.
+            </div>
+            <div class="nhsuk-radios">
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="translation-confidence-1" name="translation-confidence" type="radio" value="high" {% if data['translation-confidence'] == 'high' or not data['translation-confidence'] %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="translation-confidence-1">
+                  High (≥85%) — auto-translation accepted
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="translation-confidence-2" name="translation-confidence" type="radio" value="medium" {% if data['translation-confidence'] == 'medium' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="translation-confidence-2">
+                  Medium (60–84%) — review flagged phrases
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="translation-confidence-3" name="translation-confidence" type="radio" value="low" {% if data['translation-confidence'] == 'low' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="translation-confidence-3">
+                  Low (&lt;60%) — human interpreter recommended
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset" aria-describedby="safeguarding-flag-hint">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Red-flag or safeguarding keywords detected?
+            </legend>
+            <div class="nhsuk-hint" id="safeguarding-flag-hint">
+              The system scans for high-risk keywords. Indicate whether any were detected in the patient's description.
+            </div>
+            <div class="nhsuk-radios">
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="safeguarding-1" name="safeguarding-flag" type="radio" value="yes" {% if data['safeguarding-flag'] == 'yes' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="safeguarding-1">
+                  Yes — safeguarding or red-flag terms detected
+                  <span class="nhsuk-hint">For example: chest pain, stroke symptoms, self-harm, safeguarding concern, consent issues.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="safeguarding-2" name="safeguarding-flag" type="radio" value="no" {% if data['safeguarding-flag'] == 'no' or not data['safeguarding-flag'] %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="safeguarding-2">
+                  No — no red-flag terms detected
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <button class="nhsuk-button" type="submit">
+          Continue to triage review
+        </button>
+
+      </form>
+
+    </div>
+
+    <div class="nhsuk-grid-column-one-third">
+      <div class="nhsuk-card">
+        <div class="nhsuk-card__content">
+          <h2 class="nhsuk-card__heading nhsuk-heading-s">Session summary</h2>
+          <dl class="nhsuk-summary-list nhsuk-summary-list--no-border">
+            {% if data['patient-name'] %}
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Patient</dt>
+              <dd class="nhsuk-summary-list__value">{{ data['patient-name'] }}</dd>
+            </div>
+            {% endif %}
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Language</dt>
+              <dd class="nhsuk-summary-list__value">{{ data['preferred-language'] | capitalize if data['preferred-language'] else 'Auto-detect' }}</dd>
+            </div>
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Mode</dt>
+              <dd class="nhsuk-summary-list__value">{{ data['input-mode'] | capitalize if data['input-mode'] else 'Speech' }}</dd>
+            </div>
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Category</dt>
+              <dd class="nhsuk-summary-list__value">{{ data['clinical-category'] | replace("-", " ") | capitalize if data['clinical-category'] else 'Not set' }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
