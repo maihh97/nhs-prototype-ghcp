@@ -19,42 +19,28 @@
 -->
 {% set pageName = "" %}
 
-<!-- For adding a breadcrumb or back link -->
-<!-- Code examples can be found at https://service-manual.nhs.uk/design-system/components/breadcrumbs and https://service-manual.nhs.uk/design-system/components/back-link -->
 {% block beforeContent %}
 {% endblock %}
 
-<!-- For adding page content -->
-<!-- Page layout code can be found at https://service-manual.nhs.uk/design-system/styles/layout -->
 {% block content %}
   <div class="nhsuk-grid-row">
     <div class="nhsuk-grid-column-two-thirds">
-
-      <!-- Add your content here -->
-      <!-- Styles and components can be found at https://service-manual.nhs.uk/design-system -->
 
       <h1 class="nhsuk-heading-xl">
         {{ serviceName }}
       </h1>
 
-      <p>Set the service name for your prototype by editing <strong>/app/config.js</strong>.</p>
-
-      <p>
-        This is the index page for your prototype. You can find it at <strong>/app/views/index.html</strong>.
+      <p class="nhsuk-body-l">
+        This prototype demonstrates the A&amp;E arrival, triage and translation journey for patients with language or communication needs.
       </p>
 
-      <hr>
-
-      <h2 class="nhsuk-heading-l">
-        Get started
-      </h2>
+      <h2 class="nhsuk-heading-l">User journeys</h2>
 
       <ul class="nhsuk-list nhsuk-list--bullet">
         <li>
-          <a href="https://prototype-kit.service-manual.nhs.uk/how-tos">NHS prototype kit guides</a> – including a tutorial
-        </li>
-        <li>
-          <a href="https://service-manual.nhs.uk/design-system">NHS digital service manual</a> – for code snippets and guidance on using NHS styles, components and patterns
+          <a href="/ae-triage/start">A&amp;E Arrival — Immediate Triage &amp; Translation</a>
+          <br>
+          <span class="nhsuk-hint">Patient arrives at A&amp;E, language need is identified, triage is completed with translation support.</span>
         </li>
       </ul>
 

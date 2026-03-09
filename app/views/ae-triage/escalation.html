@@ -1,0 +1,159 @@
+{% extends 'layout.html' %}
+
+{% set pageName = "Interpreter escalation" %}
+
+{% block beforeContent %}
+  {{ backLink({ href: "/ae-triage/triage-review", text: "Back to triage review" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="nhsuk-grid-row">
+    <div class="nhsuk-grid-column-two-thirds">
+
+      <span class="nhsuk-caption-l">Step 5 of 7</span>
+      <h1 class="nhsuk-heading-xl">Interpreter escalation</h1>
+
+      {% if data['safeguarding-flag'] == 'yes' %}
+        <div class="nhsuk-warning-callout">
+          <h2 class="nhsuk-warning-callout__label">
+            <span role="text">
+              <span class="nhsuk-u-visually-hidden">Important: </span>
+              Urgent escalation required
+            </span>
+          </h2>
+          <p>A safeguarding or red-flag concern has been identified. Notify the senior clinician and interpreter services immediately. Do not proceed with triage until a qualified interpreter is present.</p>
+        </div>
+      {% elif data['translation-confidence'] == 'low' %}
+        {{ warningCallout({
+          heading: "Low confidence — interpreter recommended",
+          HTML: "<p>The translation confidence is below the accepted threshold. A human interpreter is recommended to ensure accurate triage.</p>"
+        }) }}
+      {% else %}
+        <div class="nhsuk-inset-text">
+          <span class="nhsuk-u-visually-hidden">Information: </span>
+          <p>You have chosen to escalate to an interpreter or senior clinician. Select the most appropriate option below.</p>
+        </div>
+      {% endif %}
+
+      <form action="/ae-triage/escalation" method="post">
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset" aria-describedby="escalation-type-hint">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Escalation type
+            </legend>
+            <div class="nhsuk-hint" id="escalation-type-hint">
+              Select the most appropriate escalation option. Availability and estimated wait times are shown where known.
+            </div>
+            <div class="nhsuk-radios">
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="escalation-type-1" name="escalation-type" type="radio" value="remote-video" {% if data['escalation-type'] == 'remote-video' or not data['escalation-type'] %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="escalation-type-1">
+                  Remote interpreter — video
+                  <span class="nhsuk-hint">Connect via video call. Estimated wait: 2–5 minutes. Available 24/7.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="escalation-type-2" name="escalation-type" type="radio" value="remote-audio" {% if data['escalation-type'] == 'remote-audio' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="escalation-type-2">
+                  Remote interpreter — telephone
+                  <span class="nhsuk-hint">Connect via telephone. Estimated wait: 1–3 minutes. Available 24/7.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="escalation-type-3" name="escalation-type" type="radio" value="onsite-interpreter" {% if data['escalation-type'] == 'onsite-interpreter' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="escalation-type-3">
+                  On-site interpreter
+                  <span class="nhsuk-hint">Notify the interpreter services coordinator. Estimated wait: 15–30 minutes. Subject to availability.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="escalation-type-4" name="escalation-type" type="radio" value="bsl-video" {% if data['escalation-type'] == 'bsl-video' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="escalation-type-4">
+                  BSL video interpreter
+                  <span class="nhsuk-hint">For BSL users. Launch immediately. Available 24/7.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="escalation-type-5" name="escalation-type" type="radio" value="senior-clinician" {% if data['escalation-type'] == 'senior-clinician' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="escalation-type-5">
+                  Notify senior clinician
+                  <span class="nhsuk-hint">Alert the on-call consultant or registrar. Required for all red-flag or safeguarding concerns.</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="nhsuk-form-group">
+          <label class="nhsuk-label nhsuk-label--m" for="escalation-notes">
+            Escalation notes (optional)
+          </label>
+          <div class="nhsuk-hint">
+            Record any additional context for the interpreter or senior clinician. This will be added to the session transcript.
+          </div>
+          <textarea class="nhsuk-textarea" id="escalation-notes" name="escalation-notes" rows="4">{{ data['escalation-notes'] }}</textarea>
+        </div>
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Interpreter / senior clinician now available?
+            </legend>
+            <div class="nhsuk-radios">
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="escalation-resolved-1" name="escalation-resolved" type="radio" value="yes" {% if data['escalation-resolved'] == 'yes' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="escalation-resolved-1">
+                  Yes — interpreter or senior clinician is connected. Continue triage.
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="escalation-resolved-2" name="escalation-resolved" type="radio" value="waiting" {% if data['escalation-resolved'] == 'waiting' or not data['escalation-resolved'] %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="escalation-resolved-2">
+                  Waiting — request has been sent. Marking session as pending interpreter.
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <button class="nhsuk-button" type="submit">
+          Continue to triage confirmation
+        </button>
+
+      </form>
+
+    </div>
+
+    <div class="nhsuk-grid-column-one-third">
+      <div class="nhsuk-card">
+        <div class="nhsuk-card__content">
+          <h2 class="nhsuk-card__heading nhsuk-heading-s">Interpreter services</h2>
+          <p>If the digital system is unavailable, call interpreter services directly:</p>
+          <p><strong>0800 XXX XXXX</strong><br><span class="nhsuk-hint">Available 24/7</span></p>
+          <p>For safeguarding emergencies, contact the on-call consultant via switchboard.</p>
+        </div>
+      </div>
+
+      <div class="nhsuk-card">
+        <div class="nhsuk-card__content">
+          <h2 class="nhsuk-card__heading nhsuk-heading-s">Cost estimate</h2>
+          <dl class="nhsuk-summary-list nhsuk-summary-list--no-border">
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Remote video</dt>
+              <dd class="nhsuk-summary-list__value">£0 (included)</dd>
+            </div>
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Telephone</dt>
+              <dd class="nhsuk-summary-list__value">£0 (included)</dd>
+            </div>
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">On-site</dt>
+              <dd class="nhsuk-summary-list__value">~£45/hr</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

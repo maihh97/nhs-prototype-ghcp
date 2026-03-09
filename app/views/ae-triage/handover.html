@@ -1,0 +1,185 @@
+{% extends 'layout.html' %}
+
+{% set pageName = "Patient handover and next steps" %}
+
+{% block beforeContent %}
+{% endblock %}
+
+{% block content %}
+  <div class="nhsuk-grid-row">
+    <div class="nhsuk-grid-column-two-thirds">
+
+      <span class="nhsuk-caption-l">Step 7 of 7</span>
+
+      {{ panel({
+        headingLevel: "1",
+        HTML: "<h1 class=\"nhsuk-panel__title\">Triage complete</h1><p>The triage outcome has been saved to the patient's EPR. The translated transcript and interpreter usage have been recorded for audit.</p>"
+      }) }}
+
+      <h2 class="nhsuk-heading-l nhsuk-u-margin-top-6">Triage outcome</h2>
+
+      <dl class="nhsuk-summary-list">
+        {% if data['patient-name'] %}
+        <div class="nhsuk-summary-list__row">
+          <dt class="nhsuk-summary-list__key">Patient</dt>
+          <dd class="nhsuk-summary-list__value">{{ data['patient-name'] }}</dd>
+        </div>
+        {% endif %}
+        <div class="nhsuk-summary-list__row">
+          <dt class="nhsuk-summary-list__key">Triage category</dt>
+          <dd class="nhsuk-summary-list__value">
+            {% if data['triage-category'] == 'red' %}
+              <strong class="app-triage-category app-triage-category--red">Red — Immediate (0 min)</strong>
+            {% elif data['triage-category'] == 'orange' %}
+              <strong class="app-triage-category app-triage-category--orange">Orange — Very urgent (10 min)</strong>
+            {% elif data['triage-category'] == 'yellow' %}
+              <strong class="app-triage-category app-triage-category--yellow">Yellow — Urgent (60 min)</strong>
+            {% elif data['triage-category'] == 'green' %}
+              <strong class="app-triage-category app-triage-category--green">Green — Standard (120 min)</strong>
+            {% elif data['triage-category'] == 'blue' %}
+              <strong class="app-triage-category app-triage-category--blue">Blue — Non-urgent (240 min)</strong>
+            {% else %}
+              Not confirmed
+            {% endif %}
+          </dd>
+        </div>
+        <div class="nhsuk-summary-list__row">
+          <dt class="nhsuk-summary-list__key">Summary</dt>
+          <dd class="nhsuk-summary-list__value">{{ data['triage-notes'] if data['triage-notes'] else 'Not recorded' }}</dd>
+        </div>
+        <div class="nhsuk-summary-list__row">
+          <dt class="nhsuk-summary-list__key">Language</dt>
+          <dd class="nhsuk-summary-list__value">{{ data['preferred-language'] | capitalize if data['preferred-language'] else 'Auto-detected' }}</dd>
+        </div>
+        <div class="nhsuk-summary-list__row">
+          <dt class="nhsuk-summary-list__key">Translation confidence</dt>
+          <dd class="nhsuk-summary-list__value">{{ data['translation-confidence'] | capitalize if data['translation-confidence'] else 'Not recorded' }}</dd>
+        </div>
+        <div class="nhsuk-summary-list__row">
+          <dt class="nhsuk-summary-list__key">Human interpreter used</dt>
+          <dd class="nhsuk-summary-list__value">{{ (data['escalation-type'] | replace("-", " ") | capitalize) if data['escalation-type'] else 'No' }}</dd>
+        </div>
+        <div class="nhsuk-summary-list__row">
+          <dt class="nhsuk-summary-list__key">Consent to record</dt>
+          <dd class="nhsuk-summary-list__value">{{ data['consent-recording'] | capitalize if data['consent-recording'] else 'Not recorded' }}</dd>
+        </div>
+        <div class="nhsuk-summary-list__row">
+          <dt class="nhsuk-summary-list__key">Time to triage</dt>
+          <dd class="nhsuk-summary-list__value"><span id="triage-time">Calculating...</span></dd>
+        </div>
+      </dl>
+
+      <h2 class="nhsuk-heading-m">Next steps for patient and family</h2>
+
+      <div class="nhsuk-inset-text">
+        <span class="nhsuk-u-visually-hidden">Information: </span>
+        <p>
+          <strong>Plain language summary for patient{% if data['preferred-language'] and data['preferred-language'] != 'unknown' %} ({{ data['preferred-language'] | capitalize }}){% endif %}:</strong>
+        </p>
+        <p>
+          You have been assessed by the triage nurse. Based on your symptoms, you have been given a
+          <strong>
+            {% if data['triage-category'] == 'red' %}Red (Immediate)
+            {% elif data['triage-category'] == 'orange' %}Orange (Very urgent)
+            {% elif data['triage-category'] == 'yellow' %}Yellow (Urgent)
+            {% elif data['triage-category'] == 'green' %}Green (Standard)
+            {% elif data['triage-category'] == 'blue' %}Blue (Non-urgent)
+            {% else %}triage
+            {% endif %}
+          </strong>
+          category. Please wait in the area indicated by the nurse. A member of the team will come to you.
+        </p>
+        <p>If your condition gets worse while you are waiting, please tell a member of staff immediately.</p>
+        <p>A follow-up summary will be sent to you by SMS or email if you provided contact details.</p>
+      </div>
+
+      <h2 class="nhsuk-heading-m">Handover notes for clinical team</h2>
+
+      <ul class="nhsuk-list nhsuk-list--bullet">
+        <li>Translated triage notes saved to EPR and attached to patient record.</li>
+        <li>
+          Translation confidence:
+          {% if data['translation-confidence'] == 'high' %}
+            High — no further interpreter action needed.
+          {% elif data['translation-confidence'] == 'medium' %}
+            Medium — review flagged phrases before clinical decision.
+          {% elif data['translation-confidence'] == 'low' %}
+            <strong>Low — ensure human interpreter is present for all further consultations.</strong>
+          {% else %}
+            Not recorded.
+          {% endif %}
+        </li>
+        {% if data['escalation-type'] %}
+          <li>Human interpreter used: {{ data['escalation-type'] | replace("-", " ") | capitalize }}. Usage recorded for audit.</li>
+        {% endif %}
+        {% if data['safeguarding-flag'] == 'yes' %}
+          <li><strong>Safeguarding or red-flag concern flagged.</strong> Senior clinician has been notified.</li>
+        {% endif %}
+        {% if data['consent-recording'] == 'no' %}
+          <li>Patient declined recording. Transcript not saved — ensure manual notes are complete.</li>
+        {% elif data['consent-recording'] == 'unable' %}
+          <li>Consent to record could not be obtained. Session marked for review.</li>
+        {% endif %}
+      </ul>
+
+      <div class="nhsuk-action-link nhsuk-u-margin-top-4">
+        <a class="nhsuk-action-link__link" href="/ae-triage/start">
+          <svg class="nhsuk-icon nhsuk-icon__arrow-right-circle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M0 0h24v24H0z" fill="none"></path>
+            <path d="M12 2a10 10 0 0 1 7.07 17.07A10 10 0 1 1 4.93 4.93 10 10 0 0 1 12 2zm0-2a12 12 0 1 0 12 12A12 12 0 0 0 12 0z"></path>
+            <path d="M12 12l-4-4m4 4-4 4m4-4H6"></path>
+          </svg>
+          <span class="nhsuk-action-link__text">Start a new triage session</span>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="nhsuk-grid-column-one-third">
+      <div class="nhsuk-card">
+        <div class="nhsuk-card__content">
+          <h2 class="nhsuk-card__heading nhsuk-heading-s">Audit log</h2>
+          <p class="nhsuk-body-s">The following have been recorded for governance and QA:</p>
+          <ul class="nhsuk-list nhsuk-list--tick">
+            <li>
+              <svg class="nhsuk-icon nhsuk-icon__tick" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path stroke-width="4" stroke-linecap="round" d="M18.4 7.8l-8.5 8.4L5.6 12" stroke="#007f3b"></path>
+              </svg>
+              Translated transcript
+            </li>
+            <li>
+              <svg class="nhsuk-icon nhsuk-icon__tick" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path stroke-width="4" stroke-linecap="round" d="M18.4 7.8l-8.5 8.4L5.6 12" stroke="#007f3b"></path>
+              </svg>
+              Confidence scores per segment
+            </li>
+            <li>
+              <svg class="nhsuk-icon nhsuk-icon__tick" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path stroke-width="4" stroke-linecap="round" d="M18.4 7.8l-8.5 8.4L5.6 12" stroke="#007f3b"></path>
+              </svg>
+              Interpreter usage
+            </li>
+            <li>
+              <svg class="nhsuk-icon nhsuk-icon__tick" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path stroke-width="4" stroke-linecap="round" d="M18.4 7.8l-8.5 8.4L5.6 12" stroke="#007f3b"></path>
+              </svg>
+              Time-to-triage metric
+            </li>
+            <li>
+              <svg class="nhsuk-icon nhsuk-icon__tick" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path stroke-width="4" stroke-linecap="round" d="M18.4 7.8l-8.5 8.4L5.6 12" stroke="#007f3b"></path>
+              </svg>
+              Consent status
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% block pageScripts %}
+  <script>
+    document.getElementById('triage-time').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  </script>
+  {% endblock %}
+{% endblock %}

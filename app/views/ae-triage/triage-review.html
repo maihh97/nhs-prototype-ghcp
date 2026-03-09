@@ -1,0 +1,184 @@
+{% extends 'layout.html' %}
+
+{% set pageName = "Triage review and questions" %}
+
+{% block beforeContent %}
+  {{ backLink({ href: "/ae-triage/symptoms", text: "Back" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="nhsuk-grid-row">
+    <div class="nhsuk-grid-column-two-thirds">
+
+      <span class="nhsuk-caption-l">Step 4 of 7</span>
+      <h1 class="nhsuk-heading-xl">Triage review</h1>
+
+      {% if data['translation-confidence'] == 'low' %}
+        {{ warningCallout({
+          heading: "Low translation confidence",
+          HTML: "<p>The auto-translation confidence is below the accepted threshold. A human interpreter is recommended before continuing triage. <a href='/ae-triage/escalation'>Request interpreter now</a> or proceed with caution.</p>"
+        }) }}
+      {% endif %}
+
+      {% if data['safeguarding-flag'] == 'yes' %}
+        <div class="nhsuk-warning-callout">
+          <h2 class="nhsuk-warning-callout__label">
+            <span role="text">
+              <span class="nhsuk-u-visually-hidden">Important: </span>
+              Safeguarding or red-flag concern
+            </span>
+          </h2>
+          <p>A safeguarding or red-flag keyword has been detected. Escalate to the senior clinician and notify interpreter services. <a href="/ae-triage/escalation">Escalate now</a>.</p>
+        </div>
+      {% endif %}
+
+      <h2 class="nhsuk-heading-m">Patient symptoms (translated)</h2>
+      <div class="nhsuk-inset-text">
+        <span class="nhsuk-u-visually-hidden">Information: </span>
+        <p>{{ data['patient-symptoms'] if data['patient-symptoms'] else 'No symptoms recorded yet.' }}</p>
+        {% if data['translation-confidence'] %}
+          <p>
+            <strong>Translation confidence:</strong>
+            {% if data['translation-confidence'] == 'high' %}
+              <span class="app-confidence--high">High (≥85%)</span>
+            {% elif data['translation-confidence'] == 'medium' %}
+              <span class="app-confidence--medium">Medium (60–84%) — review flagged phrases</span>
+            {% elif data['translation-confidence'] == 'low' %}
+              <span class="app-confidence--low">Low (&lt;60%) — human interpreter recommended</span>
+            {% endif %}
+          </p>
+        {% endif %}
+      </div>
+
+      <h2 class="nhsuk-heading-m">Clarifying questions</h2>
+      <p>Use this section to record the nurse's questions and the patient's responses. The system will append these to the session transcript.</p>
+
+      <form action="/ae-triage/triage-review" method="post">
+
+        <div class="nhsuk-form-group">
+          <label class="nhsuk-label nhsuk-label--m" for="clarifying-qa">
+            Questions and answers
+          </label>
+          <div class="nhsuk-hint">
+            Record each question and response. These will be added to the translated transcript and triage summary.
+          </div>
+          <textarea class="nhsuk-textarea" id="clarifying-qa" name="clarifying-qa" rows="5" aria-describedby="clarifying-qa-hint">{{ data['clarifying-qa'] }}</textarea>
+        </div>
+
+        <div class="nhsuk-form-group">
+          <label class="nhsuk-label nhsuk-label--m" for="triage-notes">
+            Triage summary
+          </label>
+          <div class="nhsuk-hint">
+            A concise summary generated from the translated symptoms and Q&amp;A. Edit if required.
+          </div>
+          <textarea class="nhsuk-textarea" id="triage-notes" name="triage-notes" rows="5" aria-describedby="triage-notes-hint">{{ data['triage-notes'] if data['triage-notes'] else 'Patient presents with: ' + (data['patient-symptoms'] if data['patient-symptoms'] else '[symptoms not captured]') }}</textarea>
+        </div>
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset" aria-describedby="triage-category-hint">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Suggested Manchester triage category
+            </legend>
+            <div class="nhsuk-hint" id="triage-category-hint">
+              The system suggests a triage category based on translated symptoms. Verify and edit if required.
+            </div>
+            <div class="nhsuk-radios">
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="triage-category-1" name="triage-category" type="radio" value="red" {% if data['triage-category'] == 'red' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="triage-category-1">
+                  Red — Immediate (0 min)
+                  <span class="nhsuk-hint">Life-threatening. Resuscitation required.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="triage-category-2" name="triage-category" type="radio" value="orange" {% if data['triage-category'] == 'orange' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="triage-category-2">
+                  Orange — Very urgent (10 min)
+                  <span class="nhsuk-hint">Serious condition requiring rapid assessment.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="triage-category-3" name="triage-category" type="radio" value="yellow" {% if data['triage-category'] == 'yellow' or not data['triage-category'] %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="triage-category-3">
+                  Yellow — Urgent (60 min)
+                  <span class="nhsuk-hint">Urgent condition. Assessment required within 60 minutes.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="triage-category-4" name="triage-category" type="radio" value="green" {% if data['triage-category'] == 'green' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="triage-category-4">
+                  Green — Standard (120 min)
+                  <span class="nhsuk-hint">Less urgent. Can wait up to 2 hours.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="triage-category-5" name="triage-category" type="radio" value="blue" {% if data['triage-category'] == 'blue' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="triage-category-5">
+                  Blue — Non-urgent (240 min)
+                  <span class="nhsuk-hint">Minor injury or illness. Redirect to GP or urgent treatment centre if appropriate.</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Do you need to escalate to an interpreter or senior clinician?
+            </legend>
+            <div class="nhsuk-radios">
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="interpreter-required-1" name="interpreter-required" type="radio" value="yes" {% if data['interpreter-required'] == 'yes' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="interpreter-required-1">
+                  Yes — escalate before confirming triage
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="interpreter-required-2" name="interpreter-required" type="radio" value="no" {% if data['interpreter-required'] == 'no' or not data['interpreter-required'] %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="interpreter-required-2">
+                  No — continue with auto-translation
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <button class="nhsuk-button" type="submit">
+          Continue
+        </button>
+
+      </form>
+
+    </div>
+
+    <div class="nhsuk-grid-column-one-third">
+      <div class="nhsuk-card">
+        <div class="nhsuk-card__content">
+          <h2 class="nhsuk-card__heading nhsuk-heading-s">Session summary</h2>
+          <dl class="nhsuk-summary-list nhsuk-summary-list--no-border">
+            {% if data['patient-name'] %}
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Patient</dt>
+              <dd class="nhsuk-summary-list__value">{{ data['patient-name'] }}</dd>
+            </div>
+            {% endif %}
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Language</dt>
+              <dd class="nhsuk-summary-list__value">{{ data['preferred-language'] | capitalize if data['preferred-language'] else 'Auto-detect' }}</dd>
+            </div>
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Confidence</dt>
+              <dd class="nhsuk-summary-list__value">{{ data['translation-confidence'] | capitalize if data['translation-confidence'] else 'Not set' }}</dd>
+            </div>
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Red flag</dt>
+              <dd class="nhsuk-summary-list__value">{{ data['safeguarding-flag'] | capitalize if data['safeguarding-flag'] else 'No' }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

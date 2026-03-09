@@ -2,3 +2,43 @@
 @import "nhsuk-frontend/dist/nhsuk";
 
 // Add your custom CSS/Sass styles below.
+
+// Translation confidence indicators
+.app-confidence--high {
+  color: #007f3b; // NHS green — passes WCAG AA
+}
+
+.app-confidence--medium {
+  color: #d4351c; // NHS red — passes WCAG AA
+}
+
+.app-confidence--low {
+  color: #d4351c; // NHS red — passes WCAG AA
+  font-weight: bold;
+}
+
+// Manchester triage category labels
+.app-triage-category {
+  font-weight: bold;
+}
+
+.app-triage-category--red {
+  color: #d4351c; // NHS red — passes WCAG AA
+}
+
+.app-triage-category--orange {
+  color: #b54d00; // Darkened for WCAG AA contrast
+}
+
+.app-triage-category--yellow {
+  color: #594d00; // Dark yellow/brown — passes WCAG AA (yellow text fails on white)
+}
+
+.app-triage-category--green {
+  color: #007f3b; // NHS green — passes WCAG AA
+}
+
+.app-triage-category--blue {
+  color: #1d70b8; // NHS blue — passes WCAG AA
+}
+

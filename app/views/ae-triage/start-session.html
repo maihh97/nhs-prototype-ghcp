@@ -1,0 +1,143 @@
+{% extends 'layout.html' %}
+
+{% set pageName = "Start translation session" %}
+
+{% block beforeContent %}
+  {{ backLink({ href: "/ae-triage/check-in", text: "Back" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="nhsuk-grid-row">
+    <div class="nhsuk-grid-column-two-thirds">
+
+      <span class="nhsuk-caption-l">Step 2 of 7</span>
+      <h1 class="nhsuk-heading-xl">Start translation session</h1>
+
+      {% if data['consent-recording'] == 'no' %}
+        {{ warningCallout({
+          heading: "Recording declined",
+          HTML: "<p>The patient has declined to have the session recorded. Live translation will proceed but you will be prompted to make manual notes.</p>"
+        }) }}
+      {% endif %}
+
+      <p class="nhsuk-body">
+        A translation session has been created and linked to this patient record.
+        {% if data['patient-name'] %}
+          <strong>Patient:</strong> {{ data['patient-name'] }}.
+        {% endif %}
+        {% if data['preferred-language'] and data['preferred-language'] != 'unknown' %}
+          <strong>Language detected:</strong> {{ data['preferred-language'] | capitalize }}.
+        {% else %}
+          Language will be auto-detected from the patient's first input.
+        {% endif %}
+      </p>
+
+      <div class="nhsuk-inset-text">
+        <span class="nhsuk-u-visually-hidden">Information: </span>
+        <p>
+          <strong>Session token:</strong> AE-{{ range(100000, 999999) | random }}<br>
+          <strong>Session created:</strong> <span id="session-time">Loading...</span><br>
+          <strong>Mode:</strong>
+          {% if data['communication-mode'] == 'auto-translate' %}Auto-translate
+          {% elif data['communication-mode'] == 'human-interpreter' %}Human interpreter
+          {% elif data['communication-mode'] == 'bsl-video' %}BSL video interpreter
+          {% elif data['communication-mode'] == 'family-proxy' %}Family / carer proxy
+          {% else %}Not set
+          {% endif %}
+        </p>
+      </div>
+
+      <form action="/ae-triage/start-session" method="post">
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset" aria-describedby="input-mode-hint">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Input mode
+            </legend>
+            <div class="nhsuk-hint" id="input-mode-hint">
+              Select how the patient will provide information during this session.
+            </div>
+            <div class="nhsuk-radios">
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="input-mode-1" name="input-mode" type="radio" value="speech" {% if data['input-mode'] == 'speech' or not data['input-mode'] %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="input-mode-1">
+                  Speech (microphone)
+                  <span class="nhsuk-hint">Patient speaks and audio is captured for real-time translation.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="input-mode-2" name="input-mode" type="radio" value="text" {% if data['input-mode'] == 'text' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="input-mode-2">
+                  Text (keyboard or touch)
+                  <span class="nhsuk-hint">Patient or staff member types input for translation.</span>
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="input-mode-3" name="input-mode" type="radio" value="bsl" {% if data['input-mode'] == 'bsl' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="input-mode-3">
+                  BSL (British Sign Language video)
+                  <span class="nhsuk-hint">Launch BSL video interpretation immediately.</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="nhsuk-form-group">
+          <fieldset class="nhsuk-fieldset" aria-describedby="clinical-category-hint">
+            <legend class="nhsuk-fieldset__legend nhsuk-fieldset__legend--m">
+              Initial clinical category (optional)
+            </legend>
+            <div class="nhsuk-hint" id="clinical-category-hint">
+              Enter a clinical category to help with triage prioritisation. This can be updated after triage.
+            </div>
+            <div class="nhsuk-radios">
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="clinical-category-1" name="clinical-category" type="radio" value="immediate" {% if data['clinical-category'] == 'immediate' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="clinical-category-1">
+                  Immediate — life threatening
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="clinical-category-2" name="clinical-category" type="radio" value="very-urgent" {% if data['clinical-category'] == 'very-urgent' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="clinical-category-2">
+                  Very urgent
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="clinical-category-3" name="clinical-category" type="radio" value="urgent" {% if data['clinical-category'] == 'urgent' or not data['clinical-category'] %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="clinical-category-3">
+                  Urgent
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="clinical-category-4" name="clinical-category" type="radio" value="standard" {% if data['clinical-category'] == 'standard' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="clinical-category-4">
+                  Standard
+                </label>
+              </div>
+              <div class="nhsuk-radios__item">
+                <input class="nhsuk-radios__input" id="clinical-category-5" name="clinical-category" type="radio" value="non-urgent" {% if data['clinical-category'] == 'non-urgent' %}checked{% endif %}>
+                <label class="nhsuk-label nhsuk-radios__label" for="clinical-category-5">
+                  Non-urgent
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <button class="nhsuk-button" type="submit">
+          Start session
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+
+  {% block pageScripts %}
+  <script>
+    document.getElementById('session-time').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  </script>
+  {% endblock %}
+{% endblock %}

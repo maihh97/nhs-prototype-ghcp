@@ -1,0 +1,79 @@
+{% extends 'layout.html' %}
+
+{% set pageName = "A&E Arrival — Immediate Triage & Translation" %}
+
+{% block beforeContent %}
+  {{ backLink({ href: "/", text: "Back to home" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="nhsuk-grid-row">
+    <div class="nhsuk-grid-column-two-thirds">
+
+      <h1 class="nhsuk-heading-xl">A&amp;E Arrival — Immediate Triage &amp; Translation</h1>
+
+      <p class="nhsuk-body-l">
+        This service supports patients with language or communication needs during A&amp;E triage.
+        It provides real-time translation, triage documentation, and interpreter escalation when needed.
+      </p>
+
+      <h2 class="nhsuk-heading-m">What this journey covers</h2>
+
+      <ol class="nhsuk-list nhsuk-list--number">
+        <li>Patient check-in and language need identification</li>
+        <li>Translation session setup and mode selection</li>
+        <li>Patient symptom capture with automated translation</li>
+        <li>Triage Q&amp;A and Manchester triage category suggestion</li>
+        <li>Escalation to human interpreter if needed</li>
+        <li>Triage confirmation and EPR documentation</li>
+        <li>Patient handover and plain-language summary</li>
+      </ol>
+
+      <h2 class="nhsuk-heading-m">Before you start</h2>
+
+      <p>You will need:</p>
+      <ul class="nhsuk-list nhsuk-list--bullet">
+        <li>Access to a bedside tablet, kiosk, or clinician device</li>
+        <li>The patient's details or NHS number (if available)</li>
+        <li>Connection to the EPR system</li>
+      </ul>
+
+      {{ warningCallout({
+        heading: "Prototype only",
+        HTML: "<p>This is a prototype for research and testing purposes. It does not connect to real systems or store real patient data.</p>"
+      }) }}
+
+      <a href="/ae-triage/check-in" role="button" draggable="false" class="nhsuk-button nhsuk-button--start">
+        Start now
+        <svg class="nhsuk-icon nhsuk-icon__arrow-right-circle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M0 0h24v24H0z" fill="none"></path>
+          <path d="M12 2a10 10 0 0 1 7.07 17.07A10 10 0 1 1 4.93 4.93 10 10 0 0 1 12 2zm0-2a12 12 0 1 0 12 12A12 12 0 0 0 12 0z"></path>
+          <path d="M12 12l-4-4m4 4-4 4m4-4H6"></path>
+        </svg>
+      </a>
+
+    </div>
+
+    <div class="nhsuk-grid-column-one-third">
+      <div class="nhsuk-card">
+        <div class="nhsuk-card__content">
+          <h2 class="nhsuk-card__heading nhsuk-heading-m">Journey details</h2>
+          <dl class="nhsuk-summary-list nhsuk-summary-list--no-border">
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Duration</dt>
+              <dd class="nhsuk-summary-list__value">0–2 hours</dd>
+            </div>
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Setting</dt>
+              <dd class="nhsuk-summary-list__value">A&amp;E reception and triage</dd>
+            </div>
+            <div class="nhsuk-summary-list__row">
+              <dt class="nhsuk-summary-list__key">Users</dt>
+              <dd class="nhsuk-summary-list__value">Patient, receptionist, triage nurse</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
