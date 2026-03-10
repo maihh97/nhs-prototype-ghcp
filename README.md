@@ -2,7 +2,7 @@
 
 This repository contains an NHS prototype for the **A&E Translation & Triage Service**. It demonstrates the arrival, triage and translation journey for A&E patients with language or communication needs.
 
-The prototype is built using the [NHS Prototype Kit](https://github.com/nhsuk/nhsuk-prototype-kit) and [NHS frontend](https://github.com/nhsuk/nhsuk-frontend).
+The prototype is built using the [NHS Prototype Kit](https://github.com/nhsuk/nhsuk-prototype-kit) 
 
 > **Note:** This is a prototype for research and testing purposes only. It does not connect to real systems or store real patient data.
 
@@ -17,7 +17,7 @@ Covers the end-to-end flow from patient arrival at A&E through to handover:
 1. **Check-in** — Patient arrives; language need is identified at reception
 2. **Translation session setup** — Translation mode is selected and a session is started
 3. **Symptom capture** — Patient symptoms are recorded with automated translation support
-4. **Triage review** — Triage Q&A is completed and a Manchester triage category is suggested
+4. **Triage review** — Triage Q&A is completed and a triage category is suggested
 5. **Interpreter escalation** *(optional)* — A human interpreter is requested if needed
 6. **Confirm triage** — Triage outcome is confirmed and documented in EPR
 7. **Handover** — Patient is handed over with a plain-language summary
